@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMI Calculator</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>BMI Calculator</h1>
+    <p class="subtitle">Calculate your Body Mass Index</p>
+
+    <form id="bmiForm" action="/calculate-bmi" method="POST" novalidate>
+      <div class="form-group">
+        <label for="weight">Weight (kg)</label>
+        <input type="number" id="weight" name="weight" step="0.1" placeholder="e.g. 75" required />
+      </div>
+
+      <div class="form-group">
+        <label for="height">Height (m)</label>
+        <input type="number" id="height" name="height" step="0.01" placeholder="e.g. 1.78" required />
+      </div>
+
+      <button type="submit">Calculate BMI</button>
+    </form>
+
+    <div id="errorBox" class="alert hidden"></div>
+
+    <div id="resultBox" class="result hidden">
+      <p class="bmi-score">Your BMI: <strong id="bmiValue"></strong></p>
+      <p class="bmi-category">Category: <span id="bmiCategory"></span></p>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById('bmiForm');
+    const errorBox = document.getElementById('errorBox');
+    const resultBox = document.getElementById('resultBox');
+    const bmiValueEl = document.getElementById('bmiValue');
+    const bmiCategoryEl = document.getElementById('bmiCategory');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.add('hidden');
+      resultBox.classList.add('hidden');
+
+      const weight = parseFloat(document.getElementById('weight').value);
+      const height = parseFloat(document.getElementById('height').value);
+
+      if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
+        errorBox.textContent = 'Invalid input: weight and height must be positive numbers.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const response = await fetch('/calculate-bmi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ weight, height })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          errorBox.textContent = data.error || 'Calculation error.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        bmiValueEl.textContent = data.bmi;
+        bmiCategoryEl.textContent = data.category;
+
+        resultBox.className = `result ${data.statusClass}`;
+      } catch (err) {
+        errorBox.textContent = 'Server connection error.';
+        errorBox.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
