@@ -22,13 +22,13 @@ router.post('/calculate-bmi', (req, res) => {
   let category = '';
   let statusClass = '';
 
-  if (bmiValue < 18.5) {
+  if (bmiRounded < 18.5) {
     category = 'Underweight';
     statusClass = 'underweight';
-  } else if (bmiValue < 25) {
+  } else if (bmiRounded < 25) {
     category = 'Normal weight';
     statusClass = 'normal';
-  } else if (bmiValue < 30) {
+  } else if (bmiRounded < 30) {
     category = 'Overweight';
     statusClass = 'overweight';
   } else {
