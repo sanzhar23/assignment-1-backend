@@ -41,13 +41,15 @@
     const bmiCategoryEl = document.getElementById('bmiCategory');
 
     form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+      e.preventDefault(); // чтобы страница не перезагружалась
+      // прячем старую ошибку и результат
       errorBox.classList.add('hidden');
       resultBox.classList.add('hidden');
 
       const weight = parseFloat(document.getElementById('weight').value);
       const height = parseFloat(document.getElementById('height').value);
 
+      // проверка на клиенте, если что то не так даже не отправляем запрос
       if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
         errorBox.textContent = 'Invalid input: weight and height must be positive numbers.';
         errorBox.classList.remove('hidden');
@@ -55,6 +57,7 @@
       }
 
       try {
+        // отправляем вес и рост на сервер в формате json
         const response = await fetch('/calculate-bmi', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -63,6 +66,7 @@
 
         const data = await response.json();
 
+        // если сервер вернул ошибку (400) показываем ее
         if (!response.ok) {
           errorBox.textContent = data.error || 'Calculation error.';
           errorBox.classList.remove('hidden');
@@ -72,8 +76,10 @@
         bmiValueEl.textContent = data.bmi;
         bmiCategoryEl.textContent = data.category;
 
+        // меняем класс, hidden убирается и появляется нужный цвет
         resultBox.className = `result ${data.statusClass}`;
       } catch (err) {
+        // сюда попадаем если сервер не запущен
         errorBox.textContent = 'Server connection error.';
         errorBox.classList.remove('hidden');
       }
